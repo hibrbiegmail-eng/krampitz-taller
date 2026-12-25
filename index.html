@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krampitz Und Sohne · Taller</title>
+<style>
+  :root { --bg:#0b0118; --panel:#1a0530; --rosa:#ff3d7f; --cian:#2de2ff; --amarillo:#ffe14d; --verde:#4dff9a; --texto:#f3eaff; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, sans-serif; color:var(--texto);
+    background: radial-gradient(circle at 50% -10%, #3b0a5c 0%, var(--bg) 60%); min-height:100vh; }
+  header { text-align:center; padding:36px 16px 18px; }
+  header h1 { margin:0; font-size:30px; letter-spacing:2px; color:var(--amarillo); text-shadow:0 0 14px rgba(255,225,77,.5); }
+  header p { margin:8px 0 0; color:var(--cian); letter-spacing:1px; }
+  .sol { width:120px; height:120px; margin:18px auto 0; border-radius:50%;
+    background:linear-gradient(#ffe14d,#ff3d7f 60%,#7a0060); box-shadow:0 0 40px rgba(255,61,127,.45); }
+  main { max-width:520px; margin:0 auto; padding:10px 16px 40px; }
+  .card { background:var(--panel); border:1px solid rgba(45,226,255,.25); border-radius:16px; padding:18px; margin:16px 0; }
+  .card h2 { margin:0 0 8px; font-size:18px; color:var(--rosa); letter-spacing:1px; }
+  .card p { margin:6px 0 12px; line-height:1.5; font-size:14px; color:#d9cdea; }
+  .botones { display:flex; flex-wrap:wrap; gap:10px; }
+  a.btn { flex:1 1 140px; text-align:center; text-decoration:none; color:#0b0118; font-weight:700;
+    padding:12px 14px; border-radius:12px; background:var(--cian); font-size:14px; }
+  a.btn.wa { background:var(--verde); }
+  a.btn.rosa { background:var(--rosa); color:#fff; }
+  a.btn.am { background:var(--amarillo); }
+  a.btn.sec { background:transparent; color:var(--cian); border:1px solid var(--cian); }
+  .codigo { display:inline-block; font-family:monospace; background:#000; color:var(--verde); padding:4px 8px; border-radius:6px; }
+  .horarios p { margin:4px 0; }
+  .redes a { color:var(--cian); margin-right:14px; text-decoration:none; font-weight:600; }
+  .pie { text-align:center; font-size:12px; color:#8d7fa5; padding-top:10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="hirbie.jpg" alt="Hirbie" style="display:block;max-width:min(92vw,520px);width:100%;margin:14px auto 0;border-radius:14px;box-shadow:0 0 30px rgba(255,61,127,.35)">
+  <h1 id="nombre">KRAMPITZ UND SOHNE</h1>
+  <p>TALLER · ATENCIÓN Y PRESUPUESTOS</p>
+</header>
+
+<main>
+
+  <section class="card">
+    <h2>CONTACTO RÁPIDO</h2>
+    <div class="botones" id="botones-contacto"></div>
+    <div class="horarios" id="horarios" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card">
+    <h2>PREGUNTÁ A HIRBIE</h2>
+    <p>Nuestro asistente responde por WhatsApp los precios de nuestro catálogo.
+    Escribí <span class="codigo">Hi Hirbie</span> seguido de tu consulta, por ejemplo:
+    <span class="codigo">Hi Hirbie cuánto sale el cambio de aceite</span>.</p>
+    <div class="botones">
+      <a class="btn rosa" id="btn-bot" href="https://wa.me/5493546410969?text=Hi%20Hirbie%20" target="_blank" rel="noopener">Escribir a Hirbie</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>HIRBIE PLAYGAME</h2>
+    <p>Mientras esperás, jugá gratis: carreras con Herbie y motos, Pong, Snake, Breakout y Nave 80.
+    Funciona sin conexión en tu Android.</p>
+    <div class="botones">
+      <a class="btn am" id="btn-juego" href="HirbieJuego.apk" download>Descargar el juego (APK)</a>
+    </div>
+  </section>
+
+  <section class="card redes" id="redes">
+    <h2>NUESTRAS REDES</h2>
+    <p id="redes-links"></p>
+  </section>
+
+  <div class="pie" id="pie"></div>
+</main>
+
+<script>
+(async function () {
+  let c = {};
+  try { c = await (await fetch("config.json", { cache: "no-store" })).json(); } catch (_) {}
+  const nombre = c.nombre || "Krampitz Und Sohne";
+  document.title = nombre + " · Taller";
+  document.getElementById("nombre").textContent = nombre.toUpperCase();
+
+  const soloDigitos = (s) => String(s || "").replace(/\D/g, "");
+  const botones = document.getElementById("botones-contacto");
+  const agregar = (href, texto, clase, abrirNuevo) => {
+    const a = document.createElement("a");
+    a.className = "btn " + (clase || "");
+    a.href = href; a.textContent = texto;
+    if (abrirNuevo) { a.target = "_blank"; a.rel = "noopener"; }
+    botones.appendChild(a);
+  };
+  (c.telefonos || []).forEach((t, i) => agregar("tel:+54" + soloDigitos(t), "Llamar " + (i + 1), "", false));
+  if (c.whatsapp) agregar("https://wa.me/" + soloDigitos(c.whatsapp) + "?text=" + encodeURIComponent("Hola, quiero hacer una consulta"), "WhatsApp", "wa", true);
+  if (c.email) agregar("mailto:" + c.email, "Email", "sec", false);
+  if (c.mapa) agregar(c.mapa, "Cómo llegar", "sec", true);
+
+  if (c.whatsapp) document.getElementById("btn-bot").href = "https://wa.me/" + soloDigitos(c.whatsapp) + "?text=" + encodeURIComponent("Hi Hirbie ");
+
+  // La APK lleva la version en el link para que GitHub Pages no entregue una copia vieja en cache.
+  const botonJuego = document.getElementById("btn-juego");
+  if (botonJuego) botonJuego.href = "HirbieJuego.apk?v=" + encodeURIComponent(c.version_juego || "1");
+
+  const h = document.getElementById("horarios");
+  (c.horarios || []).forEach((linea) => { const p = document.createElement("p"); p.textContent = linea; h.appendChild(p); });
+
+  const links = [["Instagram", c.instagram], ["Facebook", c.facebook], ["TikTok", c.tiktok]].filter(([, u]) => u);
+  if (links.length) {
+    const cont = document.getElementById("redes-links");
+    links.forEach(([nom, url]) => { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = nom; a.style.marginRight = "14px"; cont.appendChild(a); });
+  } else {
+    document.getElementById("redes").style.display = "none";
+  }
+  document.getElementById("pie").textContent = nombre + " · Hirbie";
+})();
+</script>
+</body>
+</html>
