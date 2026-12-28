@@ -20,11 +20,6 @@ window.HIRBIE_PREMIOS = {
       "id": "p4",
       "nombre": "70%- en cámaras (por unidad)",
       "costo": 8000
-    },
-    {
-      "id": "p5",
-      "nombre": "acc",
-      "costo": 1
     }
   ]
 };
